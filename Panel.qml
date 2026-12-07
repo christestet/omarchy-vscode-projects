@@ -828,7 +828,7 @@ Panel {
                 anchors.fill: parent
                 text: "󰨞"
                 fontSize: Style.font.display
-                color: root.foreground
+                color: root.accent
                 fontFamily: root.fontFamily
               }
             }
@@ -1041,6 +1041,23 @@ Panel {
           interactive: contentHeight > height
           ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
+          // A soft fade over the last visible row while more rows lie below,
+          // so a half-cut row reads as "scroll for more" rather than a glitch.
+          // Parented to the view itself so it stays put while content scrolls.
+          Rectangle {
+            parent: list
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: Style.space(24)
+            z: 2
+            visible: list.interactive && !list.atYEnd
+            gradient: Gradient {
+              GradientStop { position: 0.0; color: "transparent" }
+              GradientStop { position: 1.0; color: Commons.Color.popups.background }
+            }
+          }
+
           delegate: CursorSurface {
             id: rowItem
             required property int index
@@ -1163,7 +1180,7 @@ Panel {
                   text: parent.isProject
                     ? root.projectGlyph(rowItem.row)
                     : (rowItem.row.icon || "")
-                  color: parent.tint
+                  color: parent.isProject && rowItem.row.pinned && !rowItem.row.danger ? root.accent : parent.tint
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.icon
                 }
