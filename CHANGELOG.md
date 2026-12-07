@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/christestet/omarchy-vscode-projects/compare/v0.6.0...v0.7.0) (2026-12-07)
+
+
+### Features
+
+* accent-tinted pins and scroll fade in the project list ([e733231](https://github.com/christestet/omarchy-vscode-projects/commit/e73323195730623fecbe6bb28a318e8dd4434a36))
+
+
+### Bug Fixes
+
+* resolve theme colors via Commons.Color on Omarchy 4.6 ([53f436f](https://github.com/christestet/omarchy-vscode-projects/commit/53f436fa5481a8afd76ef9eaec22ae57adb319c0))
+
 ## [0.6.0](https://github.com/christestet/omarchy-vscode-projects/compare/v0.5.0...v0.6.0) (2026-09-07)
 
 
