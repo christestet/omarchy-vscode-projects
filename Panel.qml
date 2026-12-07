@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Panel {
@@ -15,14 +16,17 @@ Panel {
 
   // --- theme ---------------------------------------------------------------
   // Resolve every theme token once at the root. Delegates read these instead
-  // of repeating `bar ? bar.foreground : Color.foreground`, so a theme change
+  // of repeating `bar ? bar.foreground : Commons.Color.foreground`, so a theme change
   // re-evaluates one binding rather than one per visible row.
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
-  readonly property color dim: Qt.darker(foreground, 1.45)
-  readonly property color faint: Qt.darker(foreground, 1.7)
-  readonly property color hoverFill: Style.hoverFillFor(foreground, Color.accent)
-  readonly property color selectedFill: Style.selectedFillFor(foreground, Color.accent)
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
+  // Theme-aware de-emphasis: the theme's own muted tone, and the foreground
+  // at reduced alpha. Qt.darker() made text *stronger* on light themes.
+  readonly property color dim: Commons.Color.muted
+  readonly property color faint: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.45)
+  readonly property color accent: Commons.Color.accent
+  readonly property color hoverFill: Style.hoverFillFor(foreground, Commons.Color.accent)
+  readonly property color selectedFill: Style.selectedFillFor(foreground, Commons.Color.accent)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   // --- state ---------------------------------------------------------------
@@ -668,7 +672,9 @@ Panel {
     referenceItem: keys
   }
 
-  IpcHandler {
+  // ShellIpc (Omarchy 4.6): only the leading per-monitor instance answers,
+  // over the shell's own socket instead of a qs ipc client per call.
+  Commons.ShellIpc {
     target: root.moduleName
     function open(): void { root.open() }
     function close(): void { root.close() }
@@ -909,8 +915,8 @@ Panel {
           width: parent.width
           height: Math.max(Style.spacing.controlHeight, searchLabel.implicitHeight + Style.spacing.inputPaddingY * 2)
           radius: Style.cornerRadius
-          color: Style.controlFill(root.filterText !== "", searchMouse.containsMouse, root.foreground, Color.accent)
-          borderSpec: Border.controlSpec(root.filterText !== "" ? "focus" : "normal", root.foreground, Color.accent)
+          color: Style.controlFill(root.filterText !== "", searchMouse.containsMouse, root.foreground, Commons.Color.accent)
+          borderSpec: Border.controlSpec(root.filterText !== "" ? "focus" : "normal", root.foreground, Commons.Color.accent)
 
           // Declared first so it sits under the clear button, which owns its
           // own clicks. Hover only: there is no editor here to focus.
@@ -1412,7 +1418,7 @@ Panel {
           ? "Unpin the pinned project?"
           : ("Unpin all " + root.pinnedProjects.length + " pinned projects?")
         confirmText: "Unpin all"
-        background: Color.popups.background
+        background: Commons.Color.popups.background
         foreground: root.foreground
         fontFamily: root.fontFamily
         onCanceled: opened = false
